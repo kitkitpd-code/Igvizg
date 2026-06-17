@@ -1,0 +1,191 @@
+index.html
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amburg Roulette Game</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f5f5f5;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    color:#003366;
+}
+
+.screen{
+    display:none;
+}
+
+.active{
+    display:block;
+}
+
+button{
+    padding:12px 20px;
+    margin:8px;
+    border:none;
+    border-radius:8px;
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+#wheel{
+    width:250px;
+    height:250px;
+    border:10px solid #333;
+    border-radius:50%;
+    margin:20px auto;
+    background:conic-gradient(
+        red 0deg 51deg,
+        orange 51deg 102deg,
+        yellow 102deg 153deg,
+        green 153deg 204deg,
+        cyan 204deg 255deg,
+        blue 255deg 306deg,
+        purple 306deg 360deg
+    );
+    transition: transform 4s ease-out;
+}
+
+.pointer{
+    font-size:40px;
+    color:red;
+}
+</style>
+</head>
+<body>
+
+<div id="welcome" class="screen active">
+    <h1>Welcome Amburg Students</h1>
+    <button onclick="startGame()">Start Play</button>
+</div>
+
+<div id="categories" class="screen">
+    <h2>Select a Category</h2>
+
+    <button onclick="openChoices('hoeren')">Hören</button>
+    <button onclick="openChoices('lesen')">Lesen</button>
+    <button onclick="openChoices('schreiben')">Schreiben</button>
+</div>
+
+<div id="choices" class="screen">
+    <h2 id="categoryTitle"></h2>
+
+    <div id="numberButtons"></div>
+
+    <div class="pointer">▼</div>
+    <div id="wheel"></div>
+
+    <br>
+    <button onclick="backToCategories()">Back</button>
+</div>
+
+<script>
+
+let currentCategory = "";
+
+const links = {
+
+    hoeren: {
+        1: "https://docs.google.com/forms/d/e/1FAIpQLSc80bjWwmz2tC3oz-8fEq8jwFmIgK_fWcTUSJOKbyTUK1KVaA/viewform",
+        2: "https://forms.gle/beMXs2daEzUemu2YA",
+        3: "https://forms.gle/bwdELZCufNJQsoD76",
+        4: "https://docs.google.com/forms/d/e/1FAIpQLSckekN5GScRSgrdB-ws6u58b7OtqfRdvnmgx6zn475FfMVBqQ/viewform?usp=send_form",
+        5: "https://docs.google.com/forms/d/e/1FAIpQLSf-4uREI3NcQicZEyHqQul8Tsidnrq8jjjs0_Mn1t27P2vdlw/viewform?usp=send_form",
+        6: "https://forms.gle/GDzfnEhZ7pg2xGs77",
+        7: "https://forms.gle/SdVVudNmGvsxGMBM8"
+    },
+
+    lesen: {
+        1: "https://forms.gle/rpFcB4U9GjcgtUn27",
+        2: "https://forms.gle/b1PaNCHgMEtrH2DcA",
+        3: "https://forms.gle/FqbS9g9wpWKQnQHj6",
+        4: "https://forms.gle/JTuNReSUwLJyJKxc7",
+        5: "https://forms.gle/JTuNReSUwLJyJKxc7",
+        6: "https://docs.google.com/forms/d/e/1FAIpQLSewvtDu5inzM2MpfW5IBoFwwWWZtw3sNm3j3ezUAsMTQgOnpA/viewform?usp=send_form",
+        7: "https://forms.gle/uZyPUcN3NQUmL4G99"
+    },
+
+    schreiben: {
+        1: "https://forms.gle/GocziSkucob4VZgs5",
+        2: "https://forms.gle/tkee5Fmogrk1MUBQ8",
+        3: "https://forms.gle/bpFaMqcjT63fAFYN7",
+        4: "https://forms.gle/PzM4v84aD3WXX6g78",
+        5: "https://forms.gle/1HmQhfEsdzaYGdbQ6",
+        6: "https://forms.gle/hj3STibRCpd2wJRY7",
+        7: "https://docs.google.com/forms/d/e/1FAIpQLSc_Si3dm-DKhuSfwDrMQUeXhfNyen7yUPeSArmlejcFy1adIw/viewform?usp=send_form"
+    }
+};
+
+function startGame(){
+    document.getElementById("welcome").classList.remove("active");
+    document.getElementById("categories").classList.add("active");
+}
+
+function openChoices(category){
+
+    currentCategory = category;
+
+    document.getElementById("categories").classList.remove("active");
+    document.getElementById("choices").classList.add("active");
+
+    document.getElementById("categoryTitle").innerText =
+        category.toUpperCase();
+
+    const container = document.getElementById("numberButtons");
+    container.innerHTML = "";
+
+    for(let i=1;i<=7;i++){
+
+        const btn = document.createElement("button");
+        btn.innerText = i;
+
+        btn.onclick = () => spinWheel(i);
+
+        container.appendChild(btn);
+    }
+}
+
+function backToCategories(){
+    document.getElementById("choices").classList.remove("active");
+    document.getElementById("categories").classList.add("active");
+}
+
+function spinWheel(choice){
+
+    const wheel = document.getElementById("wheel");
+
+    const rotation = 3600 + Math.floor(Math.random()*360);
+
+    wheel.style.transform = `rotate(${rotation}deg)`;
+
+    setTimeout(() => {
+
+        const url = links[currentCategory][choice];
+
+        if(url){
+            window.location.href = url;
+        }
+
+    }, 4000);
+}
+</script>
+
+</body>
+</html>
+```
